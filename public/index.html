@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>灵感便签墙</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&family=Patrick+Hand&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="bg-pattern" aria-hidden="true"></div>
+    <header class="header">
+      <h1 class="title">灵感便签墙</h1>
+      <p class="subtitle">随手记下碎片想法 · 数据保存在本地 SQLite，重启不丢失</p>
+    </header>
+
+    <section class="composer card">
+      <label for="note-input" class="label">新便签</label>
+      <textarea
+        id="note-input"
+        rows="4"
+        maxlength="2000"
+        placeholder="写点什么…"
+        autocomplete="off"
+      ></textarea>
+      <div class="composer-actions">
+        <span class="char-hint"><span id="char-count">0</span> / 2000</span>
+        <button type="button" id="btn-add" class="btn primary">贴上墙</button>
+      </div>
+      <p id="error-msg" class="error" hidden></p>
+    </section>
+
+    <section class="card delete-by-id-card" aria-label="按 ID 删除便签">
+      <label for="delete-id-input" class="label">指定删除便签</label>
+      <p class="field-hint">
+        输入<strong>完整便签 ID</strong>（每张便签下方可查看或复制），删除指定的一条。
+      </p>
+      <div class="delete-by-id-row">
+        <input
+          type="text"
+          id="delete-id-input"
+          class="id-input"
+          placeholder="粘贴或输入便签 ID"
+          spellcheck="false"
+          autocomplete="off"
+        />
+        <button type="button" id="btn-delete-by-id" class="btn danger-outline">
+          删除该便签
+        </button>
+      </div>
+    </section>
+
+    <section class="wall-section">
+      <h2 class="wall-heading">墙上的便签</h2>
+      <div id="wall" class="wall" role="list"></div>
+      <p id="empty-hint" class="empty-hint">还没有便签，在上方写一条贴上墙吧。</p>
+    </section>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
