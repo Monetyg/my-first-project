@@ -56,7 +56,34 @@
     </section>
 
     <section class="wall-section">
-      <h2 class="wall-heading">墙上的便签</h2>
+      <div class="wall-toolbar">
+        <h2 class="wall-heading">墙上的便签</h2>
+        <div
+          class="filter-segment"
+          role="group"
+          aria-label="按创建日期筛选"
+        >
+          <button
+            type="button"
+            id="filter-all"
+            class="segment-btn segment-btn-active"
+          >
+            全部
+          </button>
+          <button type="button" id="filter-today" class="segment-btn">
+            今天
+          </button>
+        </div>
+        <button
+          type="button"
+          id="btn-delete-all"
+          class="btn danger-outline btn-delete-all"
+          title="删除数据库中全部便签（不受筛选影响）"
+        >
+          一键清空
+        </button>
+      </div>
+      <p id="filter-hint" class="filter-hint" hidden></p>
       <div id="wall" class="wall" role="list"></div>
       <p id="empty-hint" class="empty-hint">还没有便签，在上方写一条贴上墙吧。</p>
     </section>

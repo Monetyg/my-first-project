@@ -1,6 +1,11 @@
 const path = require("path");
 const express = require("express");
-const { listNotes, insertNote, deleteNoteById } = require("./db");
+const {
+  listNotes,
+  insertNote,
+  deleteNoteById,
+  deleteAllNotes,
+} = require("./db");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -34,6 +39,16 @@ app.post("/api/notes", (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "保存便签失败" });
+  }
+});
+
+app.delete("/api/notes/all", (_req, res) => {
+  try {
+    const deleted = deleteAllNotes();
+    res.json({ deleted });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "清空便签失败" });
   }
 });
 

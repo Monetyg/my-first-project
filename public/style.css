@@ -228,12 +228,77 @@ body {
   padding: 0 1rem 3rem;
 }
 
+.wall-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
 .wall-heading {
   font-size: 1rem;
   font-weight: 600;
   color: var(--muted);
-  margin: 0 0 1rem;
+  margin: 0;
   text-align: center;
+}
+
+.btn-delete-all {
+  font-size: 0.875rem;
+  padding: 0.45rem 0.95rem;
+}
+
+.btn-delete-all:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.filter-segment {
+  display: inline-flex;
+  border-radius: 10px;
+  padding: 3px;
+  background: rgba(44, 42, 38, 0.06);
+  border: 1px solid rgba(44, 42, 38, 0.08);
+}
+
+.segment-btn {
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.4rem 0.95rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.segment-btn:hover:not(.segment-btn-active) {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.segment-btn-active {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(44, 42, 38, 0.1);
+}
+
+.filter-hint {
+  margin: -0.35rem 0 1rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.45;
+}
+
+.filter-hint[hidden] {
+  display: none;
 }
 
 .wall {
@@ -246,8 +311,8 @@ body {
 .sticky {
   --rotate: 0deg;
   position: relative;
-  padding: 1.1rem 1rem 4.25rem;
-  min-height: 120px;
+  padding: 1.1rem 1rem 4.35rem;
+  min-height: 148px;
   border-radius: 2px;
   box-shadow: var(--shadow);
   transform: rotate(var(--rotate));
@@ -291,6 +356,36 @@ body {
 }
 .sticky-c4 {
   background: var(--sticky-lavender);
+}
+
+.sticky-datetime {
+  margin: 0 0 0.65rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px dashed rgba(44, 42, 38, 0.14);
+}
+
+.sticky-date-line {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.sticky-date-main {
+  font-variant-numeric: tabular-nums;
+}
+
+.sticky-date-week {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.sticky-time-line {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .sticky-text {
@@ -347,15 +442,10 @@ body {
   right: 1rem;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 0.5rem;
   font-size: 0.7rem;
   color: var(--muted);
-}
-
-.sticky-time {
-  flex: 1;
-  min-width: 0;
 }
 
 .empty-hint {

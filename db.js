@@ -65,8 +65,15 @@ function deleteNoteById(id) {
   return info.changes > 0;
 }
 
+/** @returns {number} 删除的行数 */
+function deleteAllNotes() {
+  const info = db.prepare(`DELETE FROM notes`).run();
+  return info.changes;
+}
+
 module.exports = {
   listNotes,
   insertNote,
   deleteNoteById,
+  deleteAllNotes,
 };

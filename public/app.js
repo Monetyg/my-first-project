@@ -6,6 +6,15 @@ const charCount = document.getElementById("char-count");
 const errorMsg = document.getElementById("error-msg");
 const deleteIdInput = document.getElementById("delete-id-input");
 const btnDeleteById = document.getElementById("btn-delete-by-id");
+const btnDeleteAll = document.getElementById("btn-delete-all");
+const filterAllBtn = document.getElementById("filter-all");
+const filterTodayBtn = document.getElementById("filter-today");
+const filterHint = document.getElementById("filter-hint");
+
+/** @type {"all"|"today"} */
+let dateFilterMode = "all";
+/** @type {{ id: string; text: string; createdAt: string }[]} */
+let cachedNotes = [];
 
 function setError(text) {
   if (text) {
@@ -16,17 +25,66 @@ function setError(text) {
   }
 }
 
-function formatTime(iso) {
+/** 创建时间是否落在「本地日历上的今天」（与筛选「今天」一致） */
+function isCreatedOnLocalToday(iso) {
   try {
     const d = new Date(iso);
-    return d.toLocaleString("zh-CN", {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    const now = new Date();
+    return (
+      d.getFullYear() === now.getFullYear() &&
+      d.getMonth() === now.getMonth() &&
+      d.getDate() === now.getDate()
+    );
   } catch {
-    return "";
+    return false;
+  }
+}
+
+function getFilteredNotes(notes) {
+  if (dateFilterMode !== "today") return notes;
+  return notes.filter((n) => isCreatedOnLocalToday(n.createdAt));
+}
+
+function formatTodayHintLine() {
+  const now = new Date();
+  return now.toLocaleDateString("zh-CN", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    weekday: "long",
+  });
+}
+
+function updateFilterUi() {
+  const onToday = dateFilterMode === "today";
+  filterAllBtn.classList.toggle("segment-btn-active", !onToday);
+  filterTodayBtn.classList.toggle("segment-btn-active", onToday);
+  if (onToday) {
+    filterHint.hidden = false;
+    filterHint.textContent = `「今天」指本机时区的当天 · 当前日历日：${formatTodayHintLine()}`;
+  } else {
+    filterHint.hidden = true;
+  }
+}
+
+function formatNoteDateParts(iso) {
+  try {
+    const d = new Date(iso);
+    return {
+      dateLine: d.toLocaleDateString("zh-CN", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      }),
+      weekday: d.toLocaleDateString("zh-CN", { weekday: "long" }),
+      timeLine: d.toLocaleTimeString("zh-CN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }),
+    };
+  } catch {
+    return { dateLine: "", weekday: "", timeLine: "" };
   }
 }
 
@@ -58,15 +116,47 @@ async function copyNoteId(id, buttonEl) {
   }
 }
 
-function renderNotes(notes) {
+function renderNotes(filteredNotes) {
   wall.innerHTML = "";
-  emptyHint.hidden = notes.length > 0;
+  const total = cachedNotes.length;
+  const hasRows = filteredNotes.length > 0;
+  emptyHint.hidden = hasRows;
 
-  notes.forEach((note, i) => {
+  if (!hasRows) {
+    if (total > 0 && dateFilterMode === "today") {
+      emptyHint.textContent =
+        "今天还没有便签。切换到「全部」可查看其它日期的记录。";
+    } else {
+      emptyHint.textContent = "还没有便签，在上方写一条贴上墙吧。";
+    }
+  }
+
+  if (btnDeleteAll) {
+    btnDeleteAll.disabled = total === 0;
+  }
+
+  filteredNotes.forEach((note, i) => {
     const article = document.createElement("article");
     article.className = `sticky ${stickyColorClass(i)}`;
     article.style.setProperty("--rotate", rotateDeg(note.id));
     article.setAttribute("role", "listitem");
+
+    const dt = document.createElement("div");
+    dt.className = "sticky-datetime";
+    const parts = formatNoteDateParts(note.createdAt);
+    const datePrimary = document.createElement("div");
+    datePrimary.className = "sticky-date-line";
+    const dateMain = document.createElement("span");
+    dateMain.className = "sticky-date-main";
+    dateMain.textContent = parts.dateLine;
+    const dateWeek = document.createElement("span");
+    dateWeek.className = "sticky-date-week";
+    dateWeek.textContent = parts.weekday ? ` ${parts.weekday}` : "";
+    datePrimary.append(dateMain, dateWeek);
+    const timeLine = document.createElement("div");
+    timeLine.className = "sticky-time-line";
+    timeLine.textContent = parts.timeLine;
+    dt.append(datePrimary, timeLine);
 
     const p = document.createElement("p");
     p.className = "sticky-text";
@@ -91,10 +181,6 @@ function renderNotes(notes) {
     const meta = document.createElement("div");
     meta.className = "sticky-meta";
 
-    const time = document.createElement("span");
-    time.className = "sticky-time";
-    time.textContent = formatTime(note.createdAt);
-
     const del = document.createElement("button");
     del.type = "button";
     del.className = "btn btn-icon";
@@ -104,21 +190,32 @@ function renderNotes(notes) {
       deleteNote(note.id, { confirmMessage: "确定撕掉这条便签吗？" }),
     );
 
-    meta.append(time, del);
-    article.append(p, idRow, meta);
+    meta.append(del);
+    article.append(dt, p, idRow, meta);
     wall.appendChild(article);
   });
+}
+
+function refreshWall() {
+  renderNotes(getFilteredNotes(cachedNotes));
 }
 
 async function loadNotes() {
   try {
     const res = await fetch("/api/notes");
     if (!res.ok) throw new Error("加载失败");
-    const notes = await res.json();
-    renderNotes(notes);
+    cachedNotes = await res.json();
+    refreshWall();
   } catch {
     setError("无法加载便签，请确认服务已启动。");
   }
+}
+
+function setDateFilter(mode) {
+  if (mode !== "all" && mode !== "today") return;
+  dateFilterMode = mode;
+  updateFilterUi();
+  refreshWall();
 }
 
 async function addNote() {
@@ -208,6 +305,32 @@ async function deleteNoteBySpecifiedId() {
   }
 }
 
+async function deleteAllNotes() {
+  setError("");
+  if (
+    !window.confirm(
+      "确定清空墙上全部便签吗？\n\n数据库中的记录将被删除，且不可恢复。",
+    )
+  ) {
+    return;
+  }
+  btnDeleteAll.disabled = true;
+  try {
+    const res = await fetch("/api/notes/all", { method: "DELETE" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setError(data.error || "清空失败");
+      return;
+    }
+    deleteIdInput.value = "";
+    await loadNotes();
+  } catch {
+    setError("网络错误，清空失败。");
+  } finally {
+    btnDeleteAll.disabled = false;
+  }
+}
+
 input.addEventListener("input", () => {
   charCount.textContent = String(input.value.length);
 });
@@ -230,4 +353,16 @@ deleteIdInput.addEventListener("keydown", (e) => {
   }
 });
 
+btnDeleteAll.addEventListener("click", deleteAllNotes);
+
+filterAllBtn.addEventListener("click", () => setDateFilter("all"));
+filterTodayBtn.addEventListener("click", () => setDateFilter("today"));
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    refreshWall();
+  }
+});
+
+updateFilterUi();
 loadNotes();
